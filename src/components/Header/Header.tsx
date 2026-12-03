@@ -72,27 +72,15 @@ function HeaderNavigation({ pathname }: { pathname: string }) {
 				hidden={!isOpen}
 			>
 				<ul>
-					{APP_ROUTES.map(({ route, name }) => (
-						<li key={route}>
-							<Link
-								to={route}
-								aria-current={route === currentPath ? 'page' : undefined}
-								onClick={(event) => {
-									if (
-										route === currentPath &&
-										!event.metaKey &&
-										!event.ctrlKey &&
-										!event.shiftKey &&
-										!event.altKey
-									)
-										trigger.current?.focus();
-									setIsOpen(false);
-								}}
-							>
-								{name}
-							</Link>
-						</li>
-					))}
+					{APP_ROUTES.filter(({ route }) => route !== currentPath).map(
+						({ route, name }) => (
+							<li key={route}>
+								<Link to={route} onClick={() => setIsOpen(false)}>
+									{name}
+								</Link>
+							</li>
+						),
+					)}
 				</ul>
 			</nav>
 		</div>
