@@ -72,7 +72,9 @@ function Header() {
 					/>
 				</svg>
 			</NavLink>
-			<span aria-hidden='true'>/</span>
+			<span className='header__separator' aria-hidden='true'>
+				/
+			</span>
 			<div
 				className='header__container'
 				ref={disclosure}
@@ -105,27 +107,15 @@ function Header() {
 					hidden={!isOpen}
 				>
 					<ul>
-						{APP_ROUTES.map(({ route, name }) => (
-							<li key={route}>
-								<Link
-									to={route}
-									aria-current={route === currentPath ? 'page' : undefined}
-									onClick={(event) => {
-										if (
-											route === currentPath &&
-											!event.metaKey &&
-											!event.ctrlKey &&
-											!event.shiftKey &&
-											!event.altKey
-										)
-											trigger.current?.focus();
-										setIsOpen(false);
-									}}
-								>
-									{name}
-								</Link>
-							</li>
-						))}
+						{APP_ROUTES.filter(({ route }) => route !== currentPath).map(
+							({ route, name }) => (
+								<li key={route}>
+									<Link to={route} onClick={() => setIsOpen(false)}>
+										{name}
+									</Link>
+								</li>
+							),
+						)}
 					</ul>
 				</nav>
 			</div>

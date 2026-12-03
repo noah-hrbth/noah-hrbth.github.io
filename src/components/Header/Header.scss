@@ -2,7 +2,7 @@
 
 .header {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: 0.4rem;
 	position: relative;
 	z-index: 4;
@@ -32,6 +32,12 @@
 		}
 	}
 
+	&__separator {
+		display: grid;
+		min-height: 44px;
+		place-items: center;
+	}
+
 	&__container {
 		position: relative;
 	}
@@ -49,10 +55,12 @@
 		font-family: variables.$font_family;
 		font-size: variables.$font_size_-1;
 		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
 
-		&:hover,
-		&[aria-expanded='true'] {
-			background: rgb(255 255 255 / 12%);
+		@media (hover: hover) {
+			&:hover {
+				text-decoration: underline;
+			}
 		}
 	}
 
@@ -69,10 +77,11 @@
 		inset-inline-start: 0;
 		min-width: 8rem;
 		padding: 0.3rem;
-		border: 1px solid #525252;
 		border-radius: 0.65rem;
-		background: #141414;
-		box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+		background: transparent;
+		// Blur any text the dropdown overlaps, without tinting the page background.
+		-webkit-backdrop-filter: blur(14px);
+		backdrop-filter: blur(14px);
 
 		a {
 			display: flex;
@@ -82,10 +91,21 @@
 			border-radius: 0.35rem;
 			font-size: variables.$font_size_-1;
 
-			&:hover,
-			&[aria-current='page'] {
-				background: #303030;
+			@media (hover: hover) {
+				&:hover {
+					text-decoration: underline;
+				}
 			}
 		}
+	}
+}
+
+@media (width <= variables.$viewport_medium) {
+	.header__nav {
+		// Make room on narrow screens so the menu does not cover the page heading.
+		position: static;
+		margin-block-start: 0.35rem;
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
 	}
 }
