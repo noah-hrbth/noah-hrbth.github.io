@@ -48,13 +48,29 @@ function Header() {
 				to='/'
 				aria-label='Noah Harborth, home'
 			>
-				<img
+				<svg
 					className='header__logo-img'
-					src={NoahsLogo}
-					alt=''
+					viewBox='0 0 36 36'
 					width={36}
 					height={36}
-				/>
+					aria-hidden='true'
+				>
+					<defs>
+						{/* Use the existing white line art as an alpha matte, without changing the favicon. */}
+						<filter id='header-logo-alpha' colorInterpolationFilters='sRGB'>
+							<feColorMatrix
+								type='matrix'
+								values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .222 .749 .076 0 -.047'
+							/>
+						</filter>
+					</defs>
+					<image
+						href={NoahsLogo}
+						width={36}
+						height={36}
+						filter='url(#header-logo-alpha)'
+					/>
+				</svg>
 			</NavLink>
 			<span aria-hidden='true'>/</span>
 			<div

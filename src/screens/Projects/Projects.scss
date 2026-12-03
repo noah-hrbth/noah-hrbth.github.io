@@ -125,3 +125,30 @@
 		display: none;
 	}
 }
+
+@keyframes project-card-enter {
+	from {
+		opacity: 0.25;
+		transform: translateY(0.65rem);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	// Animate the cell so its transform never competes with the card's hover tilt.
+	.projects__cell[data-entrance='waiting']:not(:focus-within) {
+		opacity: 0.25;
+	}
+
+	.projects__cell[data-entrance='revealed']:not(:focus-within) {
+		animation: project-card-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+		&:nth-child(2n) {
+			animation-delay: 65ms;
+		}
+	}
+}

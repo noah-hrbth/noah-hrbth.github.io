@@ -23,7 +23,7 @@
 		width: 36px;
 		height: 36px;
 		object-fit: contain;
-		transition: transform variables.$transition_fast ease-in-out;
+		transition: transform 0.2s ease-in-out;
 	}
 
 	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
