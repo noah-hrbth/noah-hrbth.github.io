@@ -67,7 +67,7 @@ function Pages() {
 			<a href='#main-content' className='skip-link'>
 				Skip to content
 			</a>
-			<Header key={pathname} />
+			<Header />
 			<Routes>
 				<Route path='/' element={<Home />} />
 				<Route path='/projects' element={<Projects />} />

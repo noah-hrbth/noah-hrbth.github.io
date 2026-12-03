@@ -7,11 +7,10 @@ import CaretDown from '../../assets/images/icons/caret-down/CaretDown';
 import ColorShuffleButton from '../ColorShuffleButton/ColorShuffleButton';
 import './Header.scss';
 
-function Header() {
+function HeaderNavigation({ pathname }: { pathname: string }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const disclosure = useRef<HTMLDivElement>(null);
 	const trigger = useRef<HTMLButtonElement>(null);
-	const { pathname } = useLocation();
 	const currentPath = getPagePath(pathname);
 	const label =
 		APP_ROUTES.find(({ route }) => route === currentPath)?.name ?? 'pages';
@@ -39,6 +38,57 @@ function Header() {
 			document.removeEventListener('keydown', escape);
 		};
 	}, [isOpen]);
+
+	return (
+		<div
+			className='header__container'
+			ref={disclosure}
+			onBlur={(event) => {
+				if (
+					event.relatedTarget &&
+					!event.currentTarget.contains(event.relatedTarget)
+				)
+					setIsOpen(false);
+			}}
+		>
+			<button
+				type='button'
+				className='header__trigger'
+				ref={trigger}
+				aria-label={`Navigation, current page: ${label}`}
+				aria-expanded={isOpen}
+				aria-controls='site-navigation'
+				onClick={() => setIsOpen((open) => !open)}
+			>
+				{label}
+				<span className='header__caret' aria-hidden='true'>
+					<CaretDown size={10} />
+				</span>
+			</button>
+			<nav
+				id='site-navigation'
+				className='header__nav'
+				aria-label='Main navigation'
+				hidden={!isOpen}
+			>
+				<ul>
+					{APP_ROUTES.filter(({ route }) => route !== currentPath).map(
+						({ route, name }) => (
+							<li key={route}>
+								<Link to={route} onClick={() => setIsOpen(false)}>
+									{name}
+								</Link>
+							</li>
+						),
+					)}
+				</ul>
+			</nav>
+		</div>
+	);
+}
+
+function Header() {
+	const { key, pathname } = useLocation();
 
 	return (
 		<header className='header'>
@@ -75,50 +125,7 @@ function Header() {
 			<span className='header__separator' aria-hidden='true'>
 				/
 			</span>
-			<div
-				className='header__container'
-				ref={disclosure}
-				onBlur={(event) => {
-					if (
-						event.relatedTarget &&
-						!event.currentTarget.contains(event.relatedTarget)
-					)
-						setIsOpen(false);
-				}}
-			>
-				<button
-					type='button'
-					className='header__trigger'
-					ref={trigger}
-					aria-label={`Navigation, current page: ${label}`}
-					aria-expanded={isOpen}
-					aria-controls='site-navigation'
-					onClick={() => setIsOpen((open) => !open)}
-				>
-					{label}
-					<span className='header__caret' aria-hidden='true'>
-						<CaretDown size={10} />
-					</span>
-				</button>
-				<nav
-					id='site-navigation'
-					className='header__nav'
-					aria-label='Main navigation'
-					hidden={!isOpen}
-				>
-					<ul>
-						{APP_ROUTES.filter(({ route }) => route !== currentPath).map(
-							({ route, name }) => (
-								<li key={route}>
-									<Link to={route} onClick={() => setIsOpen(false)}>
-										{name}
-									</Link>
-								</li>
-							),
-						)}
-					</ul>
-				</nav>
-			</div>
+			<HeaderNavigation key={key} pathname={pathname} />
 			<ColorShuffleButton />
 		</header>
 	);

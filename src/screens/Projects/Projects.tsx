@@ -61,7 +61,7 @@ const Projects = () => {
 
 	return (
 		<main className='projects'>
-			<h1>projects</h1>
+			<h1 className='fade-slide-in--top'>projects</h1>
 			<ul ref={listRef} className='projects__list' role='list'>
 				{PROJECTS.map((project) => (
 					<ProjectCard
