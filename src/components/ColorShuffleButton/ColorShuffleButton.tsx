@@ -23,8 +23,9 @@ const ColorShuffleButton = () => {
 
 		if (isAnimating) return;
 
-		setIsAnimating(true);
 		regenerateColors();
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		setIsAnimating(true);
 
 		timeoutRef.current = window.setTimeout(() => {
 			setIsAnimating(false);
@@ -41,7 +42,8 @@ const ColorShuffleButton = () => {
 				className='color-shuffle-button__btn'
 				onClick={handleClick}
 				aria-label='Shuffle background colors'
-				disabled={isAnimating}
+				aria-disabled={isAnimating}
+				type='button'
 			>
 				<div
 					className={`color-shuffle-button__circles ${isAnimating ? 'color-shuffle-button__circles--animating' : ''}`}

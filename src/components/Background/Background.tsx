@@ -169,6 +169,7 @@ const Background: React.FC = () => {
 	const [showInteractive, setShowInteractive] = useState(initiallyReady);
 
 	const [lowPower] = useState(() => isLowPowerDevice());
+	const staticBackground = lowPower || reducedMotion;
 
 	/** Advance a single blob to the given phase. */
 	const advanceBlob = useCallback((index: number, to: BlobPhase) => {
@@ -181,18 +182,18 @@ const Background: React.FC = () => {
 
 	/* ---- Ready-at-mount: initialize wander refs directly (state already ready) ---- */
 	useEffect(() => {
-		if (lowPower) return;
+		if (staticBackground) return;
 		if (!initiallyReady) return;
 
 		for (let i = 0; i < BLOB_COUNT; i++) {
 			wanderStates.current[i] = createWanderState(i, 0, 0);
 			readyBlobs.current.add(i);
 		}
-	}, [lowPower, initiallyReady]);
+	}, [staticBackground, initiallyReady]);
 
 	/* ---- Entrance: sparkles first, then blob morphs ---- */
 	useEffect(() => {
-		if (lowPower) return;
+		if (staticBackground) return;
 		if (initiallyReady) return;
 
 		const timers: number[] = [];
@@ -219,7 +220,7 @@ const Background: React.FC = () => {
 		}
 
 		return () => timers.forEach((t) => window.clearTimeout(t));
-	}, [lowPower, initiallyReady, advanceBlob]);
+	}, [staticBackground, initiallyReady, advanceBlob]);
 
 	/** When blobEnter completes, transition to ready and begin wandering. */
 	const handleAnimationEnd = useCallback(
@@ -246,18 +247,18 @@ const Background: React.FC = () => {
 
 	/* ---- Mouse listener (stores target coords, cheap) ---- */
 	useEffect(() => {
-		if (lowPower) return;
+		if (staticBackground) return;
 		const handleMouseMove = (event: MouseEvent) => {
 			mouseTargetRef.current.x = event.clientX;
 			mouseTargetRef.current.y = event.clientY;
 		};
 		window.addEventListener('mousemove', handleMouseMove);
 		return () => window.removeEventListener('mousemove', handleMouseMove);
-	}, [lowPower]);
+	}, [staticBackground]);
 
 	/* ---- Single combined animation loop (blob wandering + mouse following) ---- */
 	useEffect(() => {
-		if (lowPower) return;
+		if (staticBackground) return;
 
 		const animate = () => {
 			/* Blob wandering */
@@ -339,7 +340,7 @@ const Background: React.FC = () => {
 			document.removeEventListener('visibilitychange', handleVisibility);
 			stop();
 		};
-	}, [lowPower]);
+	}, [staticBackground]);
 
 	/* ---- Sync blob colors to CSS custom properties ---- */
 	useEffect(() => {
@@ -372,12 +373,12 @@ const Background: React.FC = () => {
 		return { top: origin.top, left: origin.left };
 	};
 
-	if (lowPower) {
+	if (staticBackground) {
 		return <div className='gradient-bg gradient-bg--static' aria-hidden />;
 	}
 
 	return (
-		<div className='gradient-bg'>
+		<div className='gradient-bg' aria-hidden>
 			<svg xmlns='http://www.w3.org/2000/svg'>
 				<defs>
 					<filter id='goo'>

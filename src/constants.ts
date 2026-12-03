@@ -24,7 +24,7 @@ export const PROJECTS: Project[] = [
 		label: 'Bachelor Thesis',
 		description:
 			"A scientific research on how dictionaries can help reducing time and improving quality, when detecting political content and running local LLM's to analyse exposure. Also includes an App that tracks political content exposure live.",
-		link: 'https://github.com/noah-hrbth/lolap',
+		badge: 'no public repository',
 		tags: ['LLM', 'Political Content Detection', 'Python'],
 	},
 	{
@@ -58,7 +58,7 @@ export const PROJECTS: Project[] = [
 		label: 'Kunstpalast Webshop',
 		description:
 			'The website and webshop for the Kunstpalast museum, the biggest art museum in Düsseldorf',
-		link: 'https://kunstpalast.de',
+		link: 'https://www.kunstpalast.de/de/shop/',
 		tags: ['Web Dev', 'Wordpress', 'PHP', 'React'],
 	},
 	{
@@ -125,23 +125,23 @@ export const hasEntrancePlayed = (): boolean => {
  * All animation timing lives here to keep sequencing coordinated.
  */
 export const DELAY = {
-	LAYOUT: { skip: 0.5, entrance: 3.7 },
-	HEADER_LOGO: { skip: 1.3, entrance: 4.2 },
-	HEADER_SLASH: { skip: 1.5, entrance: 4.4 },
-	HEADER_ACTIVE_PAGE: { skip: 1.7, entrance: 4.5 },
-	HEADER_NAV_BUTTON: { skip: 2.0, entrance: 4.7 },
-	COLOR_SHUFFLE: { skip: 2.0, entrance: 4.7 },
-	HOME_TITLE_BASE: { skip: 0, entrance: 1.4 },
-	HOME_SUBTITLE_BASE: { skip: 0.55, entrance: 1.95 },
-	HOME_DOWNLOAD: { skip: 1.0, entrance: 4.5 },
-	PROJECTS_HEADLINE: { skip: 0, entrance: 1.5 },
-	PROJECTS_CARD_BASE: { skip: 0.1, entrance: 1.6 },
-	CONTACT_HEADING: { skip: 0, entrance: 1.5 },
-	CONTACT_ICONS_BASE: { skip: 0.2, entrance: 1.8 },
-	CONTACT_EMAIL: { skip: 0.5, entrance: 2.2 },
-	CONTACT_MESSAGE: { skip: 0.8, entrance: 2.5 },
-	CONTACT_SUBMIT: { skip: 1.1, entrance: 2.8 },
-	CONTACT_FOOTER: { skip: 2.3, entrance: 5.0 },
+	LAYOUT: { skip: 0, entrance: 0 },
+	HEADER_LOGO: { skip: 0, entrance: 0 },
+	HEADER_SLASH: { skip: 0, entrance: 0 },
+	HEADER_ACTIVE_PAGE: { skip: 0, entrance: 0 },
+	HEADER_NAV_BUTTON: { skip: 0, entrance: 0 },
+	COLOR_SHUFFLE: { skip: 0, entrance: 0 },
+	HOME_TITLE_BASE: { skip: 0, entrance: 0 },
+	HOME_SUBTITLE_BASE: { skip: 0.12, entrance: 0.12 },
+	HOME_DOWNLOAD: { skip: 0.24, entrance: 0.24 },
+	PROJECTS_HEADLINE: { skip: 0, entrance: 0 },
+	PROJECTS_CARD_BASE: { skip: 0.08, entrance: 0.08 },
+	CONTACT_HEADING: { skip: 0, entrance: 0 },
+	CONTACT_ICONS_BASE: { skip: 0.05, entrance: 0.05 },
+	CONTACT_EMAIL: { skip: 0.1, entrance: 0.1 },
+	CONTACT_MESSAGE: { skip: 0.16, entrance: 0.16 },
+	CONTACT_SUBMIT: { skip: 0.22, entrance: 0.22 },
+	CONTACT_FOOTER: { skip: 0.24, entrance: 0.24 },
 } as const;
 
 /** Get animation delay CSS string based on entrance state, with optional per-item offset. */

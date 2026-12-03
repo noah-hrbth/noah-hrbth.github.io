@@ -1,144 +1,91 @@
 @use '../../styles/variables.scss' as variables;
-@use '../../styles/mixins.scss' as mixins;
 
 .header {
 	display: flex;
-	justify-content: start;
 	align-items: center;
-	gap: variables.$spacing_1;
-	user-select: none;
+	gap: 0.4rem;
+	position: relative;
+	z-index: 4;
 
 	.color-shuffle-button {
-		margin-left: auto;
+		margin-inline-start: auto;
 	}
 
 	&__logo {
-		flex-shrink: 0;
-		width: 36px;
-		height: 36px;
-
-		// The tilt lives on the inner image, not this element, because this
-		// element carries the `.fade-in` entrance animation (with a delay).
-		// Overriding its `animation` would re-trigger that entrance and make
-		// the logo briefly disappear after a tap.
-
-		// Hover tilt only on devices that truly support hover, so the rotation
-		// doesn't stick after a tap on touch screens.
-		@media (hover: hover) {
-			&:hover .header__logo-img {
-				transform: rotate(20deg);
-			}
-		}
-
-		// On touch devices, tapping plays the tilt once and returns to default.
-		@media (hover: none) {
-			&--tapped .header__logo-img {
-				animation: header-logo-tap variables.$transition ease-in-out;
-			}
-		}
-
-		a {
-			display: block;
-			width: 100%;
-			height: 100%;
-		}
-
-		a:focus-visible {
-			all: unset;
-			outline: 2px dashed white;
-			outline-offset: 2px;
-			border-radius: 4px;
-		}
+		display: grid;
+		width: 44px;
+		height: 44px;
+		flex: 0 0 44px;
+		place-items: center;
 	}
 
 	&__logo-img {
-		width: 100%;
-		height: 100%;
+		width: 36px;
+		height: 36px;
 		object-fit: contain;
-		transform-origin: 50% 60%;
 		transition: transform variables.$transition_fast ease-in-out;
 	}
 
-	&__active-page {
-		font-size: variables.$font_size_-1;
-		margin: 0 variables.$spacing_1;
-	}
-
-	&__nav-button {
-		position: relative;
-		z-index: mixins.z-index(foreground);
-
-		.button {
-			padding: variables.$spacing_1;
-			border-radius: 5px;
-			transition: background-color border-radius variables.$transition
-				ease-in-out;
-
-			.icon {
-				transition: transform variables.$transition_fast ease-in-out;
-				transform: rotate(0deg);
-				pointer-events: none;
-			}
-		}
-
-		&--open {
-			.button {
-				border-radius: 5px 5px 0 0;
-				background-color: transparent;
-
-				.icon {
-					transform: rotate(180deg);
-				}
-			}
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		&__logo:hover &__logo-img {
+			transform: rotate(15deg);
 		}
 	}
 
 	&__container {
 		position: relative;
-		z-index: mixins.z-index(foreground);
+	}
+
+	&__trigger {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
-		margin-left: variables.$spacing_1;
+		min-height: 44px;
+		gap: 0.6rem;
+		padding: 0 0.65rem;
+		border: 0;
+		border-radius: 0.5rem;
+		color: inherit;
+		background: transparent;
+		font-family: variables.$font_family;
+		font-size: variables.$font_size_-1;
+		cursor: pointer;
+
+		&:hover,
+		&[aria-expanded='true'] {
+			background: rgb(255 255 255 / 12%);
+		}
+	}
+
+	&__caret {
+		display: flex;
+	}
+	&__trigger[aria-expanded='true'] &__caret {
+		transform: rotate(180deg);
 	}
 
 	&__nav {
 		position: absolute;
-		top: -(variables.$spacing_2);
-		left: -(variables.$spacing_2);
-		margin-left: variables.$spacing_1;
-		margin-top: 2px;
-		width: calc(100% + variables.$spacing_3 + 0.25rem);
-		border-radius: 15px;
-		background-color: variables.$color_background_1--blur;
-		padding: 0 0 variables.$spacing_2 variables.$spacing_2;
-	}
+		inset-block-start: calc(100% + 0.35rem);
+		inset-inline-start: 0;
+		min-width: 8rem;
+		padding: 0.3rem;
+		border: 1px solid #525252;
+		border-radius: 0.65rem;
+		background: #141414;
+		box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
 
-	&__list {
-		display: grid;
-		grid-template-rows: repeat(3, 1fr);
-	}
-
-	&__item {
 		a {
+			display: flex;
+			align-items: center;
+			min-height: 44px;
+			padding-inline: 0.65rem;
+			border-radius: 0.35rem;
 			font-size: variables.$font_size_-1;
-			transition: variables.$transition;
 
-			&.active {
-				font-size: variables.$font_size_-1;
+			&:hover,
+			&[aria-current='page'] {
+				background: #303030;
 			}
 		}
-	}
-}
-
-@keyframes header-logo-tap {
-	0% {
-		transform: rotate(0deg);
-	}
-	50% {
-		transform: rotate(20deg);
-	}
-	100% {
-		transform: rotate(0deg);
 	}
 }

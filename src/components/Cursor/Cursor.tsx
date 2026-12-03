@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import './Cursor.scss';
 
-const FINE_POINTER_QUERY = '(pointer: fine)';
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-const HOVER_SELECTOR = 'a, button, input, textarea';
+const FINE_POINTER_QUERY =
+	'(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+const HOVER_SELECTOR = 'a, button';
 const HOVER_CLASS = 'cursor--hover';
 const BASE_SIZE = 25;
 const SNAP_PADDING = 6;
@@ -41,11 +41,6 @@ const parseFirstRadius = (borderRadius: string): number => {
 	return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const prefersReducedMotion = (): boolean => {
-	if (typeof window === 'undefined' || !window.matchMedia) return false;
-	return window.matchMedia(REDUCED_MOTION_QUERY).matches;
-};
-
 /** Custom magnetic-snap cursor for desktop (fine-pointer) devices. */
 const Cursor = (): ReactElement | null => {
 	const isFinePointer = useIsFinePointer();
@@ -61,8 +56,6 @@ const Cursor = (): ReactElement | null => {
 
 	useEffect(() => {
 		if (!isFinePointer) return;
-
-		const lerpFactor = prefersReducedMotion() ? 1 : LERP_FACTOR;
 
 		const applySnapStyles = (el: HTMLDivElement, rect: DOMRect): Point => {
 			const width = Math.max(rect.width + SNAP_PADDING * 2, MIN_SNAP_SIZE);
@@ -127,8 +120,8 @@ const Cursor = (): ReactElement | null => {
 					isAnimatingRef.current = false;
 				} else {
 					visualPosRef.current = {
-						x: visualPosRef.current.x + dx * lerpFactor,
-						y: visualPosRef.current.y + dy * lerpFactor,
+						x: visualPosRef.current.x + dx * LERP_FACTOR,
+						y: visualPosRef.current.y + dy * LERP_FACTOR,
 					};
 					scheduleFrame();
 				}
@@ -141,6 +134,15 @@ const Cursor = (): ReactElement | null => {
 
 		const handlePointerMove = (event: PointerEvent): void => {
 			suppressSnapRef.current = false;
+			const textControl =
+				event.target instanceof Element &&
+				event.target.closest(
+					'input, textarea, select, [contenteditable], iframe, dialog',
+				);
+			document.documentElement.classList.toggle(
+				'has-custom-cursor',
+				event.pointerType === 'mouse' && !textControl,
+			);
 			targetPosRef.current = { x: event.clientX, y: event.clientY };
 			const hovered = hoveredElementRef.current;
 			if (hovered) {
@@ -222,6 +224,11 @@ const Cursor = (): ReactElement | null => {
 			}
 		};
 
+		const hideCursor = () =>
+			document.documentElement.classList.remove('has-custom-cursor');
+		document.documentElement.addEventListener('pointerleave', hideCursor);
+		window.addEventListener('blur', hideCursor);
+
 		const modalObserver = new MutationObserver(handleModalChange);
 		modalObserver.observe(document.body, {
 			attributes: true,
@@ -242,6 +249,9 @@ const Cursor = (): ReactElement | null => {
 
 		return () => {
 			modalObserver.disconnect();
+			hideCursor();
+			document.documentElement.removeEventListener('pointerleave', hideCursor);
+			window.removeEventListener('blur', hideCursor);
 			window.removeEventListener('pointermove', handlePointerMove);
 			document.removeEventListener('pointerover', handlePointerOver);
 			document.removeEventListener('pointerout', handlePointerOut);
@@ -259,7 +269,7 @@ const Cursor = (): ReactElement | null => {
 
 	if (!isFinePointer) return null;
 
-	return <div className='cursor' ref={cursorRef} />;
+	return <div className='cursor' ref={cursorRef} aria-hidden />;
 };
 
 export default Cursor;

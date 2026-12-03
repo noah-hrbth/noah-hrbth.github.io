@@ -1,6 +1,7 @@
 @use '../../styles/variables.scss' as variables;
 
 .cursor {
+	display: none;
 	position: fixed;
 	top: 0;
 	left: 0;
@@ -43,5 +44,23 @@ body.modal-open .cursor {
 	&.cursor--hover {
 		background-color: transparent;
 		border-color: variables.$color_background_1;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	.has-custom-cursor:not(:has(dialog[open])) {
+		&,
+		body,
+		.app,
+		.app a,
+		.app button {
+			cursor: none;
+		}
+		.app :is(input, textarea, [contenteditable]) {
+			cursor: text;
+		}
+		.cursor {
+			display: block;
+		}
 	}
 }

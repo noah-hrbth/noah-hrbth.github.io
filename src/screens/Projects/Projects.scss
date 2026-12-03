@@ -1,19 +1,11 @@
 @use '../../styles/variables.scss' as variables;
 
-:root {
-	--list-width: 800px;
-}
-
 .projects {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: safe center;
-	overflow-y: auto;
-	border-radius: variables.$spacing_2;
-	padding: variables.$spacing_4;
-	margin: -(variables.$spacing_4);
-	margin-top: 0;
+	min-width: 0;
+	padding: variables.$spacing_4 0 variables.$spacing_8;
 
 	h1 {
 		margin-bottom: variables.$spacing_4;
@@ -21,53 +13,16 @@
 
 	&__list {
 		display: grid;
-		position: relative;
-		grid-template-columns: repeat(6, 1fr);
+		grid-template-columns: repeat(6, minmax(0, 1fr));
 		width: 100%;
 		max-width: 800px;
 		gap: variables.$spacing_4;
 	}
 
 	&__cell {
-		position: relative;
 		display: flex;
-		grid-column: span 3;
-
-		&:is(#agentsync) {
-			grid-column: span 4;
-		}
-
-		&:is(#zed-claude-code) {
-			grid-column: span 4;
-		}
-
-		&:is(#bachelor-thesis) {
-			grid-column: span 3;
-		}
-
-		&:is(#token-saver) {
-			grid-column: span 3;
-		}
-
-		&:is(#kunstpalast) {
-			grid-column: span 2;
-		}
-
-		&:is(#evkk) {
-			grid-column: span 2;
-		}
-
-		&:is(#nextmuseum-sacred-pixels) {
-			grid-column: span 4;
-		}
-
-		&:is(#hovercube-42) {
-			grid-column: span 4;
-		}
-
-		&:is(#css-flex-grid-game) {
-			grid-column: 5 / 7;
-		}
+		grid-column: span var(--project-span, 3);
+		min-width: 0;
 	}
 
 	&__item {
@@ -75,42 +30,73 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
+		gap: variables.$spacing_2;
+		min-width: 0;
+		border: 1px solid rgba(255, 255, 255, 0.13);
 		border-radius: 20px;
-		background-color: variables.$color_background_1--blur;
+		background-color: rgba(0, 0, 0, 0.78);
 		padding: variables.$spacing_4;
-		cursor: default;
 		transform-style: preserve-3d;
 		transition: transform 0.4s ease-out;
 
 		&:hover {
-			will-change: transform;
 			transition: transform 0.1s ease-out;
 		}
 	}
 
+	&__label {
+		font-size: variables.$font_size_0;
+	}
+
 	&__description {
-		margin-top: variables.$spacing_1;
-		font-size: variables.$font_size_-2;
-		color: variables.$color_primary_1;
+		font-size: variables.$font_size_-1;
+		color: #ccc;
 	}
 
-	&__link-wrapper {
-		display: inline-block;
+	&__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: variables.$spacing_1 variables.$spacing_2;
+		margin-bottom: variables.$spacing_1;
+		font-size: variables.$font_size_-2;
+		color: #ccc;
+	}
+
+	&__tag,
+	&__badge {
+		padding: 0.125rem 0.4rem;
+		border-radius: 0.25rem;
+		background: #292929;
+		overflow-wrap: anywhere;
+	}
+
+	&__badge {
+		align-self: flex-start;
+		font-size: variables.$font_size_-2;
+		color: #eee;
+	}
+
+	&__item &__link {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		min-height: 44px;
 		margin-top: auto;
-		padding-top: variables.$spacing_2;
-		font-size: variables.$font_size_-2;
-		color: variables.$color_primary_1;
-	}
-
-	&__link {
-		margin-top: variables.$spacing_2;
-		font-size: variables.$font_size_-2;
-		color: variables.$color_primary_1;
-		transition: color 0.2s ease-out;
-		word-break: break-word;
+		font-size: variables.$font_size_-1;
+		color: #e5e5e5;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 
 		&:hover {
-			color: variables.$color_primary_2;
+			color: #fff;
+		}
+
+		&:focus-visible {
+			background: transparent;
+			color: #fff;
+			padding: 0;
+			outline: 2px solid #fff;
+			outline-offset: 2px;
 		}
 	}
 }
@@ -118,15 +104,24 @@
 @media (width <= variables.$viewport_medium) {
 	.projects {
 		align-items: start;
-		justify-content: safe start;
 
 		&__list {
-			grid-template-columns: 1fr;
-			max-width: none;
+			grid-template-columns: minmax(0, 1fr);
 		}
 
 		&__cell {
-			grid-column: auto !important;
+			grid-column: auto;
 		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+	.projects__item {
+		transform: none !important;
+		transition: none !important;
+	}
+
+	.projects__item .sparkle {
+		display: none;
 	}
 }

@@ -3,120 +3,92 @@
 :root {
 	--color-bg1: #{variables.$color_background_1};
 	--color-bg2: var(--color-bg1);
-	--color1: 10, 10, 10; /* Nearly black */
-	--color2: 25, 25, 25; /* Very dark grey */
-	--color3: 50, 50, 50; /* Dark grey */
-	--color4: 80, 80, 80; /* Medium grey */
-	--color5: 110, 110, 110; /* Light grey */
-	--color-interactive: 140, 140, 140; /* Lighter grey */
-
-	--layout-margin: #{variables.$spacing_4};
-	--layout-radius: #{variables.$spacing_2};
-
+	--color1: 10, 10, 10;
+	--color2: 25, 25, 25;
+	--color3: 50, 50, 50;
+	--color4: 80, 80, 80;
+	--color5: 110, 110, 110;
+	--color-interactive: 140, 140, 140;
 	--circle-size: 80%;
 	--blending: hard-light;
+	color-scheme: dark;
+	color: variables.$color_text_1;
 }
 
 ::selection {
-	background-color: variables.$color_background_2;
-	color: variables.$color_background_1;
+	background: white;
+	color: black;
 }
 
-::-webkit-scrollbar {
-	/* Hide scrollbars in WebKit browsers */
-	display: none;
-}
-
-* {
-	scrollbar-width: none;
-}
-
-*:focus-visible {
-	outline: 2px dashed white;
-	outline-offset: 2px;
-	border-radius: 4px;
-}
-
-:is(a, span, p, strong, input):focus-visible,
-textarea:focus-visible {
-	background-color: variables.$color_background_2;
-	color: variables.$color_background_1;
-	padding: 2px;
-	outline: none;
+:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 3px;
+	box-shadow: 0 0 0 3px #111;
 }
 
 html,
 body {
-	background-color: variables.$color_background_1;
-	overflow: hidden;
-}
-
-@media (pointer: fine) {
-	html,
-	body,
-	*,
-	*::before,
-	*::after {
-		cursor: none !important;
-	}
+	background: black;
 }
 
 .app {
 	display: flex;
-	flex-direction: column;
-	align-items: center;
 	justify-content: center;
-	transition: variables.$transition;
-}
-
-@keyframes layout-animation {
-	0% {
-		width: 100%;
-		margin: 0;
-		border-radius: 0;
-	}
-
-	100% {
-		width: min(90%, variables.$max_width);
-		margin: variables.$spacing_4;
-		border-radius: variables.$spacing_2;
-	}
-}
-
-@keyframes layout-animation-reverse {
-	0% {
-		width: min(90%, variables.$max_width);
-		margin: variables.$spacing_4;
-		border-radius: variables.$spacing_2;
-	}
-
-	100% {
-		width: 100%;
-		margin: 0;
-		border-radius: 0;
-	}
+	align-items: stretch;
+	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 .layout {
 	position: relative;
+	isolation: isolate;
 	display: grid;
-	grid-template-columns: 1fr;
+	grid-template-columns: minmax(0, 1fr);
 	grid-template-rows: auto 1fr;
-	width: 100%;
-	margin: 0;
-	border-radius: 0;
-	overflow: hidden;
-	padding: variables.$spacing_4 variables.$spacing_8;
-	background-color: variables.$color_background_1--blur;
-	transition: variables.$transition;
-	animation: layout-animation 1s ease forwards;
+	gap: clamp(1.25rem, 3vw, 2rem);
+	width: min(94%, variables.$max_width);
+	margin: variables.$spacing_4;
+	padding: variables.$spacing_4 clamp(1rem, 3vw, 2rem);
+	border-radius: variables.$spacing_2;
+	background: rgb(0 0 0 / 70%);
+}
+
+.skip-link {
+	position: absolute;
+	z-index: 6;
+	inset: 0 auto auto 0.75rem;
+	padding: 0.6rem 1rem;
+	background: black;
+	border-radius: 0.4rem;
+	transform: translateY(calc(-100% - 1rem));
+
+	&:focus {
+		transform: translateY(0.5rem);
+	}
+}
+
+main:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.not-found {
+	align-self: center;
+	justify-self: center;
+	max-width: 100%;
+	display: grid;
+	gap: 1rem;
+	padding-block: 1rem;
+	a {
+		justify-self: start;
+		text-decoration: underline;
+	}
 }
 
 @media (width <= variables.$viewport_small) {
 	.layout {
-		width: min(90%, variables.$max_width);
-		margin: variables.$spacing_4;
-		border-radius: variables.$spacing_2;
-		animation: layout-animation-reverse 1s ease forwards;
+		width: 100%;
+		margin: 0;
+		border-radius: 0;
 	}
 }

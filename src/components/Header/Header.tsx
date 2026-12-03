@@ -1,203 +1,118 @@
-import Link from '../Link/Link.js';
-import Button from '../Button/Button';
-import {
-	APP_ROUTES,
-	DELAY,
-	getDelay,
-	hasEntrancePlayed,
-} from '../../constants.ts';
-import './Header.scss';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { APP_ROUTES } from '../../constants';
+import { getPagePath } from '../../pageMeta';
 import NoahsLogo from '../../assets/images/noah_logo.png';
-import { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router';
-import CaretDown from '../../assets/images/icons/caret-down/CaretDown.tsx';
+import CaretDown from '../../assets/images/icons/caret-down/CaretDown';
 import ColorShuffleButton from '../ColorShuffleButton/ColorShuffleButton';
-
-function HeaderNav({
-	inactivePages,
-	className,
-}: {
-	inactivePages?: { route: string; name: string }[];
-	className?: string;
-}) {
-	return (
-		<nav className={`header__nav ${className || ''}`}>
-			<ul className='header__list'>
-				<li></li>
-				{inactivePages?.map((page, index) => (
-					<li className='header__item' key={`${page.name}-${index}`}>
-						<Link isNavLink to={page.route}>
-							{page.name}
-						</Link>
-					</li>
-				))}
-			</ul>
-		</nav>
-	);
-}
-
-function HeaderMenuDesktopButton({
-	isOpen,
-	onClick,
-	skipEntrance,
-}: {
-	isOpen: boolean;
-	onClick: () => void;
-	skipEntrance: boolean;
-}) {
-	return (
-		<div
-			className={`header__nav-button fade-slide-in--top ${isOpen ? 'header__nav-button--open' : ''}`}
-			style={{
-				animationDelay: getDelay(DELAY.HEADER_NAV_BUTTON, skipEntrance),
-			}}
-		>
-			<Button onClick={onClick} className={'header__desktop-nav-button'}>
-				<CaretDown size={10} />
-			</Button>
-		</div>
-	);
-}
+import './Header.scss';
 
 function Header() {
-	const [isDesktopMenuOpen, setIsDesktopMenuOpen] = useState(false);
-	const [delayedIsDesktopMenuOpen, setDelayedIsDesktopMenuOpen] =
-		useState(false);
-	const [isLogoTapped, setIsLogoTapped] = useState(false);
-	const skipEntrance = hasEntrancePlayed();
-	const location = useLocation();
-
-	const currentActivePage = useMemo(() => {
-		const path = location.pathname.slice(1);
-
-		if (path === '') {
-			return 'home';
-		}
-
-		return path;
-	}, [location]);
-
-	const currentInacitvePages = useMemo(
-		() => APP_ROUTES.filter((route) => route.route !== location.pathname),
-		[location],
-	);
-
-	const [prevLocation, setPrevLocation] = useState(location);
-	if (prevLocation !== location) {
-		setPrevLocation(location);
-		if (isDesktopMenuOpen) {
-			setIsDesktopMenuOpen(false);
-		}
-	}
+	const [isOpen, setIsOpen] = useState(false);
+	const disclosure = useRef<HTMLDivElement>(null);
+	const trigger = useRef<HTMLButtonElement>(null);
+	const { pathname } = useLocation();
+	const currentPath = getPagePath(pathname);
+	const label =
+		APP_ROUTES.find(({ route }) => route === currentPath)?.name ?? 'pages';
 
 	useEffect(() => {
-		const timeout = setTimeout(
-			() => {
-				setDelayedIsDesktopMenuOpen(isDesktopMenuOpen);
-			},
-			isDesktopMenuOpen ? 50 : 300,
-		);
-
-		return () => {
-			clearTimeout(timeout);
-		};
-	}, [isDesktopMenuOpen]);
-
-	useEffect(() => {
-		const handleClickOutsideDesktopMenu = (event: MouseEvent) => {
-			const target = event.target;
-			const menuButtonContainer = document.querySelector(
-				'.header__nav-button *',
-			);
-			const headerActivePage = document.querySelector('.header__active-page');
-
-			if (target === menuButtonContainer || target === headerActivePage) {
-				return;
+		if (!isOpen) return;
+		const dismiss = (event: PointerEvent) => {
+			if (
+				event.target instanceof Node &&
+				!disclosure.current?.contains(event.target)
+			) {
+				setIsOpen(false);
 			}
-
-			setIsDesktopMenuOpen(false);
 		};
-
-		document.addEventListener('click', handleClickOutsideDesktopMenu);
+		const escape = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape') return;
+			event.preventDefault();
+			setIsOpen(false);
+			trigger.current?.focus();
+		};
+		document.addEventListener('pointerdown', dismiss);
+		document.addEventListener('keydown', escape);
 		return () => {
-			document.removeEventListener('click', handleClickOutsideDesktopMenu);
+			document.removeEventListener('pointerdown', dismiss);
+			document.removeEventListener('keydown', escape);
 		};
-	}, []);
-
-	useEffect(() => {
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape') {
-				return;
-			}
-
-			setIsDesktopMenuOpen(false);
-		};
-
-		document.addEventListener('keydown', handleKeyDown);
-		return () => {
-			document.removeEventListener('keydown', handleKeyDown);
-		};
-	}, []);
+	}, [isOpen]);
 
 	return (
 		<header className='header'>
+			<NavLink
+				end
+				className='header__logo'
+				to='/'
+				aria-label='Noah Harborth, home'
+			>
+				<img
+					className='header__logo-img'
+					src={NoahsLogo}
+					alt=''
+					width={36}
+					height={36}
+				/>
+			</NavLink>
+			<span aria-hidden='true'>/</span>
 			<div
-				className={`header__logo fade-in ${isLogoTapped ? 'header__logo--tapped' : ''}`}
-				style={{ animationDelay: getDelay(DELAY.HEADER_LOGO, skipEntrance) }}
-				role='button'
-				onPointerDown={() => setIsLogoTapped(true)}
-				onAnimationEnd={(event) => {
-					if (event.animationName.includes('header-logo-tap')) {
-						setIsLogoTapped(false);
-					}
+				className='header__container'
+				ref={disclosure}
+				onBlur={(event) => {
+					if (
+						event.relatedTarget &&
+						!event.currentTarget.contains(event.relatedTarget)
+					)
+						setIsOpen(false);
 				}}
 			>
-				<Link isNavLink to='/'>
-					<img
-						className='header__logo-img'
-						src={NoahsLogo}
-						alt='Line-art illustration of me'
-					/>
-				</Link>
-			</div>
-			<span
-				className='fade-slide-in--top'
-				style={{ animationDelay: getDelay(DELAY.HEADER_SLASH, skipEntrance) }}
-			>
-				/
-			</span>
-
-			<div className='header__container'>
-				<Button
-					onClick={() => {
-						setIsDesktopMenuOpen(true);
-					}}
-					className='header__active-page fade-slide-in--top'
-					style={{
-						animationDelay: getDelay(DELAY.HEADER_ACTIVE_PAGE, skipEntrance),
-					}}
-					disabled={isDesktopMenuOpen}
-					styleType='no-bg'
+				<button
+					type='button'
+					className='header__trigger'
+					ref={trigger}
+					aria-label={`Navigation, current page: ${label}`}
+					aria-expanded={isOpen}
+					aria-controls='site-navigation'
+					onClick={() => setIsOpen((open) => !open)}
 				>
-					{currentActivePage}
-				</Button>
-				<HeaderMenuDesktopButton
-					isOpen={isDesktopMenuOpen}
-					skipEntrance={skipEntrance}
-					onClick={() => {
-						setIsDesktopMenuOpen(!isDesktopMenuOpen);
-					}}
-				/>
-				{(delayedIsDesktopMenuOpen || isDesktopMenuOpen) && (
-					<HeaderNav
-						inactivePages={currentInacitvePages}
-						className={
-							isDesktopMenuOpen ? 'fade-in animation--fast' : 'fade-out'
-						}
-					/>
-				)}
+					{label}
+					<span className='header__caret' aria-hidden='true'>
+						<CaretDown size={10} />
+					</span>
+				</button>
+				<nav
+					id='site-navigation'
+					className='header__nav'
+					aria-label='Main navigation'
+					hidden={!isOpen}
+				>
+					<ul>
+						{APP_ROUTES.map(({ route, name }) => (
+							<li key={route}>
+								<Link
+									to={route}
+									aria-current={route === currentPath ? 'page' : undefined}
+									onClick={(event) => {
+										if (
+											route === currentPath &&
+											!event.metaKey &&
+											!event.ctrlKey &&
+											!event.shiftKey &&
+											!event.altKey
+										)
+											trigger.current?.focus();
+										setIsOpen(false);
+									}}
+								>
+									{name}
+								</Link>
+							</li>
+						))}
+					</ul>
+				</nav>
 			</div>
-
 			<ColorShuffleButton />
 		</header>
 	);

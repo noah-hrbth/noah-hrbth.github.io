@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import Button from '../Button/Button';
-import Times from '../../assets/images/icons/times/Times';
+import { useEffect, useRef } from 'react';
 import Download from '../../assets/images/icons/download/Download';
-import { downloadFile } from '../../utils/downloadFile';
+import Times from '../../assets/images/icons/times/Times';
 import './ResumeModal.scss';
 
 interface ResumeModalProps {
@@ -12,212 +10,120 @@ interface ResumeModalProps {
 	downloadSrc: string;
 }
 
-const ResumeModal = ({ isOpen, onClose, src, downloadSrc }: ResumeModalProps) => {
-	const [delayedIsOpen, setDelayedIsOpen] = useState(false);
+const ResumeModal = ({
+	isOpen,
+	onClose,
+	src,
+	downloadSrc,
+}: ResumeModalProps) => {
+	const dialogRef = useRef<HTMLDialogElement>(null);
 	const closeButtonRef = useRef<HTMLButtonElement>(null);
-	const triggerRef = useRef<HTMLElement | null>(null);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
-	const resizeObserverRef = useRef<ResizeObserver | null>(null);
+	const pressedOutsideRef = useRef(false);
 
 	useEffect(() => {
-		const timeout = setTimeout(
-			() => {
-				setDelayedIsOpen(isOpen);
-			},
-			isOpen ? 0 : 300,
-		);
+		const dialog = dialogRef.current;
+		if (!isOpen || !dialog) return;
 
-		document.body.classList.toggle('modal-open', isOpen);
+		const trigger = document.activeElement;
+		const previousOverflow = document.body.style.overflow;
+		dialog.showModal();
+		document.body.classList.add('modal-open');
+		document.body.style.overflow = 'hidden';
+		closeButtonRef.current?.focus();
 
-		if (isOpen) {
-			document.body.style.overflow = 'hidden';
-			triggerRef.current = document.activeElement as HTMLElement;
-			const focusTimeout = setTimeout(() => {
-				closeButtonRef.current?.focus();
-			}, 50);
-			return () => {
-				clearTimeout(timeout);
-				clearTimeout(focusTimeout);
-			};
-		} else {
-			document.body.style.overflow = '';
-			triggerRef.current?.focus();
-			return () => clearTimeout(timeout);
-		}
+		return () => {
+			dialog.close();
+			document.body.classList.remove('modal-open');
+			document.body.style.overflow = previousOverflow;
+			if (trigger instanceof HTMLElement && trigger.isConnected) {
+				trigger.focus({ preventScroll: true });
+			}
+		};
 	}, [isOpen]);
 
 	useEffect(() => {
-		if (!isOpen || !iframeRef.current) return;
-
 		const iframe = iframeRef.current;
+		if (!isOpen || !iframe) return;
 
-		const handleLoad = () => {
-			const doc = iframe.contentDocument;
-			if (!doc) return;
-
-			const style = doc.createElement('style');
-			style.textContent = `
-				* { cursor: none !important; }
-				html, body { margin: 0 !important; padding: 0 !important; background: white !important; }
-				#sidebar { display: none !important; }
-				#page-container {
-					position: static !important;
-					background: white !important;
-					background-image: none !important;
-					overflow: visible !important;
-				}
-				.pf { margin: 0 !important; box-shadow: none !important; }
-			`;
-			doc.head.appendChild(style);
-
-			let naturalPageWidth = 0;
-
-			const applyScale = () => {
-				const pf = doc.querySelector<HTMLElement>('.pf');
-				if (!pf) return;
-
-				if (!naturalPageWidth) {
-					pf.style.transform = '';
-					naturalPageWidth = pf.offsetWidth;
-				}
-
-				const scale = iframe.clientWidth / naturalPageWidth;
-				pf.style.transform = `scale(${scale})`;
-				pf.style.transformOrigin = 'top left';
-				pf.style.marginBottom = `${pf.offsetHeight * (scale - 1)}px`;
-			};
-
-			applyScale();
-
-			resizeObserverRef.current?.disconnect();
-			resizeObserverRef.current = new ResizeObserver(applyScale);
-			resizeObserverRef.current.observe(iframe);
-
-			const script = doc.createElement('script');
-			script.textContent = `
-				document.addEventListener('pointermove', (e) => {
-					const rect = window.frameElement.getBoundingClientRect();
-					window.parent.dispatchEvent(new PointerEvent('pointermove', {
-						clientX: e.clientX + rect.left,
-						clientY: e.clientY + rect.top,
-					}));
-				});
-			`;
-			doc.body.appendChild(script);
-		};
-
-		iframe.addEventListener('load', handleLoad);
-		if (iframe.contentDocument?.readyState === 'complete') {
-			handleLoad();
-		}
-
-		return () => {
-			iframe.removeEventListener('load', handleLoad);
-			resizeObserverRef.current?.disconnect();
-			resizeObserverRef.current = null;
-		};
-	}, [isOpen]);
-
-	useEffect(() => {
-		if (!isOpen) return;
-
-		const handleKeyDown = (event: KeyboardEvent) => {
+		let previewDocument: Document | null = null;
+		const handlePreviewKey = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
+				event.preventDefault();
 				onClose();
-				return;
-			}
-
-			// Focus trap
-			if (event.key === 'Tab') {
-				const focusableElements =
-					document.querySelectorAll<HTMLElement>(
-						'.resume-modal__content button, .resume-modal__content a',
-					);
-				const firstElement = focusableElements[0];
-				const lastElement = focusableElements[focusableElements.length - 1];
-
-				if (event.shiftKey && document.activeElement === firstElement) {
-					event.preventDefault();
-					lastElement?.focus();
-				} else if (!event.shiftKey && document.activeElement === lastElement) {
-					event.preventDefault();
-					firstElement?.focus();
-				}
 			}
 		};
-
-		document.addEventListener('keydown', handleKeyDown);
+		const listenToPreview = () => {
+			previewDocument?.removeEventListener('keydown', handlePreviewKey);
+			previewDocument = iframe.contentDocument;
+			previewDocument?.addEventListener('keydown', handlePreviewKey);
+		};
+		listenToPreview();
+		iframe.addEventListener('load', listenToPreview);
 		return () => {
-			document.removeEventListener('keydown', handleKeyDown);
+			iframe.removeEventListener('load', listenToPreview);
+			previewDocument?.removeEventListener('keydown', handlePreviewKey);
 		};
 	}, [isOpen, onClose]);
 
-	const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
-		if (event.currentTarget === event.target) {
-			onClose();
-		}
-	};
-
-	// keep focus on close button so trigger's onFocus guard sees relatedTarget inside modal
-	const handleBackdropMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
-		if (event.currentTarget === event.target) {
-			event.preventDefault();
-		}
-	};
-
-	const handleDownload = () => {
-		downloadFile(downloadSrc, 'NoahHarborthResume.pdf');
-	};
-
-	if (!delayedIsOpen && !isOpen) return null;
-
 	return (
-		<div
-			className={`resume-modal__backdrop ${isOpen ? 'fade-in' : 'fade-out'}`}
-			onMouseDown={handleBackdropMouseDown}
-			onClick={handleBackdropClick}
+		<dialog
+			ref={dialogRef}
+			className='resume-modal__content'
+			aria-labelledby='resume-title'
+			onCancel={(event) => {
+				event.preventDefault();
+				onClose();
+			}}
+			onPointerDown={(event) => {
+				pressedOutsideRef.current = event.target === event.currentTarget;
+			}}
+			onClick={(event) => {
+				if (pressedOutsideRef.current && event.target === event.currentTarget) {
+					onClose();
+				}
+				pressedOutsideRef.current = false;
+			}}
 		>
-			<div
-				className={`resume-modal__content ${isOpen ? 'fade-scale-in' : 'fade-scale-out'}`}
-				role='dialog'
-				aria-modal='true'
-				aria-label='Resume'
-			>
-				<div className='resume-modal__actions'>
-					<Button
-						className='resume-modal__download'
-						styleType='round'
-						onClick={handleDownload}
-						aria-label='Download resume'
-					>
-						<Download size={16} color='inherit' />
-					</Button>
-					<Button
-						ref={closeButtonRef}
-						className='resume-modal__close'
-						styleType='round'
-						onClick={onClose}
-						aria-label='Close resume'
-					>
-						<Times size={16} color='inherit' />
-					</Button>
-				</div>
-				<div className='resume-modal__iframe-container'>
+			{isOpen && (
+				<div className='resume-modal__panel'>
+					<div className='resume-modal__toolbar'>
+						<h2 id='resume-title' className='resume-modal__title'>
+							Resume
+						</h2>
+						<div className='resume-modal__actions'>
+							<a href={downloadSrc} target='_blank' rel='noopener noreferrer'>
+								Open PDF
+								<span className='resume-modal__sr-only'> in a new tab</span>
+							</a>
+							<a
+								className='resume-modal__icon-button'
+								href={downloadSrc}
+								download='NoahHarborthResume.pdf'
+								aria-label='Download resume'
+							>
+								<Download size={18} />
+							</a>
+							<button
+								ref={closeButtonRef}
+								className='resume-modal__icon-button'
+								type='button'
+								onClick={onClose}
+								aria-label='Close resume'
+							>
+								<Times size={18} />
+							</button>
+						</div>
+					</div>
 					<iframe
 						ref={iframeRef}
 						src={src}
-						title='Resume'
+						title='Resume preview'
 						className='resume-modal__iframe'
 					/>
 				</div>
-				<div className='resume-modal__mobile-fallback'>
-					<Button onClick={handleDownload}>
-						<Download size={16} />
-						download resume
-					</Button>
-				</div>
-			</div>
-		</div>
+			)}
+		</dialog>
 	);
 };
 

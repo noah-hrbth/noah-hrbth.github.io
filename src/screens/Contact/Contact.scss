@@ -8,6 +8,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: variables.$spacing_6;
+	padding-block: variables.$spacing_4;
 
 	&__socials {
 		display: flex;
@@ -17,21 +18,14 @@
 
 	&__social-link {
 		display: inline-flex;
+		width: 44px;
+		height: 44px;
 		align-items: center;
 		justify-content: center;
 		transition: transform variables.$transition;
 
 		&:hover {
 			transform: scale(1.15);
-		}
-
-		&:focus-visible {
-			padding: 0;
-
-			.icon,
-			.icon svg {
-				color: variables.$color_background_1 !important;
-			}
 		}
 	}
 
@@ -58,23 +52,22 @@
 	&__form &__input,
 	&__form &__textarea {
 		appearance: none;
-		border: 0;
+		border: 1px solid #838383;
 		border-radius: 20px;
 		padding: variables.$spacing_3 variables.$spacing_4;
 		color: variables.$color_text_1;
-		font-size: variables.$font_size_-1;
+		font-size: max(1rem, variables.$font_size_-1);
 		font-family: variables.$font_family;
 		@include mixins.glassy;
 		transition: background-color variables.$transition;
 
 		&::placeholder {
-			color: variables.$color_primary_1;
+			color: #b7b7b7;
 			font-family: variables.$font_family;
 		}
 
 		&:focus,
 		&:focus-visible {
-			outline: none;
 			background-color: variables.$color_background_1--blur;
 			color: variables.$color_text_1;
 			border-radius: 20px;
@@ -91,7 +84,7 @@
 	}
 
 	&__form &__textarea {
-		resize: none;
+		resize: vertical;
 		min-height: 120px;
 	}
 
@@ -100,7 +93,7 @@
 		overflow: hidden;
 		align-self: flex-start;
 		padding: variables.$spacing_3 variables.$spacing_6;
-		border: 0;
+		border: 1px solid #838383;
 		border-radius: 50px;
 		font-size: variables.$font_size_-1;
 		font-family: variables.$font_family;
@@ -113,19 +106,27 @@
 			border-radius: 50px;
 		}
 
-		&:disabled {
+		&[aria-disabled='true'] {
 			opacity: 0.6;
 			cursor: not-allowed;
 		}
 	}
-	
+
+	&__status {
+		min-height: 1.5em;
+		font-size: variables.$font_size_-1;
+		&[data-state='error'] {
+			color: #ffb4b4;
+		}
+		&[data-state='success'] {
+			color: #b5efca;
+		}
+	}
+
 	&__footer {
-		position: absolute;
-		bottom: 0;
-		left: 50%;
-		transform: translateX(-50%);
+		align-self: center;
 		font-size: variables.$font_size_-2;
-		white-space: nowrap;
+		text-align: center;
 
 		.icon {
 			vertical-align: middle;

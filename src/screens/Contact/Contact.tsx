@@ -31,31 +31,28 @@ const LABEL_DELAY_OFFSET = 0.3;
 
 type SubmitState = 'idle' | 'submitting' | 'success' | 'error';
 
-const BRAILLE_SPINNER = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
-const SPINNER_INTERVAL_MS = 80;
+const SUBMIT_TIMEOUT_MS = 15_000;
+const STATUS_TEXT = {
+	idle: '',
+	submitting: 'Sending your message…',
+	success: 'Message sent. Thanks for getting in touch!',
+	error:
+		'Couldn’t send your message. Your draft is still here; please try again.',
+} satisfies Record<SubmitState, string>;
 
 function Contact() {
 	const skipEntrance = hasEntrancePlayed();
-	const formRef = useRef<HTMLFormElement>(null);
+	const pending = useRef<AbortController | null>(null);
 	const [submitState, setSubmitState] = useState<SubmitState>('idle');
-	const [spinnerFrame, setSpinnerFrame] = useState(0);
 
-	useEffect(() => {
-		if (submitState !== 'submitting') return;
-		const interval = setInterval(() => {
-			setSpinnerFrame((prev) => (prev + 1) % BRAILLE_SPINNER.length);
-		}, SPINNER_INTERVAL_MS);
-		return () => clearInterval(interval);
-	}, [submitState]);
-
-	const submitLabel =
-		submitState === 'submitting'
-			? `sending ${BRAILLE_SPINNER[spinnerFrame]}`
-			: submitState === 'success'
-				? 'sent!'
-				: submitState === 'error'
-					? 'error, try again'
-					: 'send message';
+	useEffect(
+		() => () => {
+			const request = pending.current;
+			pending.current = null;
+			request?.abort();
+		},
+		[],
+	);
 
 	const {
 		sparklePositions,
@@ -67,25 +64,50 @@ function Contact() {
 
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
-		if (!formRef.current) return;
+		if (pending.current) return;
+		const form = e.currentTarget;
+		const data = new FormData(form);
+		const message = String(data.get('message') ?? '').trim();
+		if (!message) {
+			const textarea = form.elements.namedItem(
+				'message',
+			) as HTMLTextAreaElement;
+			textarea.setCustomValidity('Please enter a message.');
+			textarea.reportValidity();
+			return;
+		}
+		data.set('message', message);
 
+		const request = new AbortController();
+		pending.current = request;
+		const timeout = window.setTimeout(() => request.abort(), SUBMIT_TIMEOUT_MS);
 		setSubmitState('submitting');
 
 		try {
 			const response = await fetch('https://api.web3forms.com/submit', {
 				method: 'POST',
-				body: new FormData(formRef.current),
+				body: data,
+				signal: request.signal,
 			});
-
-			if (response.ok) {
+			const result: unknown = await response.json();
+			if (
+				!response.ok ||
+				!result ||
+				typeof result !== 'object' ||
+				!('success' in result) ||
+				result.success !== true
+			) {
+				throw new Error('Message was not accepted');
+			}
+			if (pending.current === request) {
+				form.reset();
 				setSubmitState('success');
-				formRef.current.reset();
-				setTimeout(() => setSubmitState('idle'), 3000);
-			} else {
-				setSubmitState('error');
 			}
 		} catch {
-			setSubmitState('error');
+			if (pending.current === request) setSubmitState('error');
+		} finally {
+			window.clearTimeout(timeout);
+			if (pending.current === request) pending.current = null;
 		}
 	};
 
@@ -122,16 +144,8 @@ function Contact() {
 				))}
 			</div>
 
-			<form
-				ref={formRef}
-				className='contact__form'
-				onSubmit={(e) => void handleSubmit(e)}
-			>
-				<input
-					type='hidden'
-					name='access_key'
-					value={WEB3FORMS_ACCESS_KEY}
-				/>
+			<form className='contact__form' onSubmit={(e) => void handleSubmit(e)}>
+				<input type='hidden' name='access_key' value={WEB3FORMS_ACCESS_KEY} />
 
 				<div className='contact__field'>
 					<label
@@ -150,6 +164,8 @@ function Contact() {
 					<input
 						id='email'
 						type='email'
+						autoComplete='email'
+						readOnly={submitState === 'submitting'}
 						name='email'
 						className='contact__input fade-slide-in--bottom'
 						style={{
@@ -179,14 +195,13 @@ function Contact() {
 						name='message'
 						className='contact__textarea fade-slide-in--bottom'
 						style={{
-							animationDelay: getDelay(
-								DELAY.CONTACT_MESSAGE,
-								skipEntrance,
-							),
+							animationDelay: getDelay(DELAY.CONTACT_MESSAGE, skipEntrance),
 						}}
 						required
 						placeholder='say hi...'
 						rows={5}
+						readOnly={submitState === 'submitting'}
+						onInput={(event) => event.currentTarget.setCustomValidity('')}
 					/>
 				</div>
 
@@ -196,18 +211,13 @@ function Contact() {
 					style={{
 						animationDelay: getDelay(DELAY.CONTACT_SUBMIT, skipEntrance),
 					}}
-					disabled={submitState === 'submitting'}
+					aria-disabled={submitState === 'submitting'}
 					onMouseEnter={handleMouseEnter}
 					onMouseLeave={handleMouseLeave}
 					onFocus={handleMouseEnter}
 					onBlur={handleMouseLeave}
 				>
-					<span
-						key={submitState}
-						className='contact__submit-label fade-in animation--fast'
-					>
-						{submitLabel}
-					</span>
+					<span>send message</span>
 					{sparklePositions.map((pos, i) => (
 						<span
 							key={i}
@@ -223,6 +233,9 @@ function Contact() {
 						/>
 					))}
 				</button>
+				<p className='contact__status' role='status' data-state={submitState}>
+					{STATUS_TEXT[submitState]}
+				</p>
 			</form>
 			<p
 				className='contact__footer fade-in'

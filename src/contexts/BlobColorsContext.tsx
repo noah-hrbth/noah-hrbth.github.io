@@ -118,6 +118,12 @@ export const BlobColorsProvider: React.FC<{ children: ReactNode }> = ({
 		animationStartColorsRef.current = colors;
 		animationTargetColorsRef.current = targetColors;
 
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			animationFrameRef.current = null;
+			setColors(targetColors);
+			return;
+		}
+
 		const duration = 800;
 
 		const step = (timestamp: number) => {

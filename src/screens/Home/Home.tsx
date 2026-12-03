@@ -25,7 +25,7 @@ const Home = () => {
 
 	return (
 		<main className={'home'}>
-			<h1 className={'home__title'}>
+			<h1 className={'home__title'} aria-label='Hey! I’m Noah'>
 				{['hey!', "i'm", 'noah'].map((word, i) => (
 					<span
 						key={word}
@@ -42,7 +42,7 @@ const Home = () => {
 					</span>
 				))}
 			</h1>
-			<h2 className={'home__profession'}>
+			<h2 className={'home__profession'} aria-label='Software developer'>
 				{['software', 'developer'].map((word, i) => (
 					<span
 						key={word}

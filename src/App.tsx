@@ -1,35 +1,92 @@
-import { BrowserRouter, Routes, Route } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router';
 import { BlobColorsProvider } from './contexts/BlobColorsContext';
-import { DELAY, getDelay, hasEntrancePlayed } from './constants';
+import { PAGE_META, NOT_FOUND_META, SITE_URL, getPagePath } from './pageMeta';
 import Home from './screens/Home/Home';
 import Projects from './screens/Projects/Projects';
 import Contact from './screens/Contact/Contact';
 import Header from './components/Header/Header';
 import Background from './components/Background/Background';
 import Cursor from './components/Cursor/Cursor';
-
 import './styles/index.scss';
 
-function App() {
-	const skipEntrance = hasEntrancePlayed();
+function NotFound() {
+	return (
+		<main className='not-found'>
+			<h1>Page not found</h1>
+			<p>This address doesn’t match a page on the portfolio.</p>
+			<Link to='/'>Back to home</Link>
+		</main>
+	);
+}
 
+function Pages() {
+	const { pathname } = useLocation();
+	const previousPath = useRef(pathname);
+
+	useEffect(() => {
+		const path = getPagePath(pathname);
+		const meta = path ? PAGE_META[path] : NOT_FOUND_META;
+		document.title = meta.title;
+		document
+			.querySelector('meta[name="description"]')
+			?.setAttribute('content', meta.description);
+		let canonical = document.querySelector<HTMLLinkElement>(
+			'link[rel="canonical"]',
+		);
+		if (path && !canonical) {
+			canonical = document.createElement('link');
+			canonical.rel = 'canonical';
+			document.head.append(canonical);
+		}
+		if (path && canonical) canonical.href = SITE_URL + path;
+		else canonical?.remove();
+
+		let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+		if (path) robots?.remove();
+		else if (!robots) {
+			robots = document.createElement('meta');
+			robots.name = 'robots';
+			robots.content = 'noindex';
+			document.head.append(robots);
+		}
+
+		const main = document.querySelector('main');
+		if (!main) return;
+		main.id = 'main-content';
+		main.tabIndex = -1;
+		if (previousPath.current !== pathname) {
+			previousPath.current = pathname;
+			window.scrollTo(0, 0);
+			main.focus({ preventScroll: true });
+		}
+	}, [pathname]);
+
+	return (
+		<>
+			<a href='#main-content' className='skip-link'>
+				Skip to content
+			</a>
+			<Header key={pathname} />
+			<Routes>
+				<Route path='/' element={<Home />} />
+				<Route path='/projects' element={<Projects />} />
+				<Route path='/contact' element={<Contact />} />
+				<Route path='*' element={<NotFound />} />
+			</Routes>
+		</>
+	);
+}
+
+function App() {
 	return (
 		<BrowserRouter>
 			<BlobColorsProvider>
-				<div className={'app'}>
+				<div className='app'>
 					<Background />
 					<Cursor />
-					<div
-						className='layout'
-						style={{ animationDelay: getDelay(DELAY.LAYOUT, skipEntrance) }}
-					>
-						<Header />
-
-						<Routes>
-							<Route path='/' element={<Home />} />
-							<Route path='/projects' element={<Projects />} />
-							<Route path='/contact' element={<Contact />} />
-						</Routes>
+					<div className='layout'>
+						<Pages />
 					</div>
 				</div>
 			</BlobColorsProvider>

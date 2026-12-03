@@ -1,38 +1,19 @@
-import { JSX, useCallback, useRef, useState } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import { useSparkle } from '../../hooks/useSparkle';
 import { useTilt } from '../../hooks/useTilt';
-import { useInView } from '../../hooks/useInView';
-import { Project, DELAY, getDelay } from '../../constants';
+import { type Project, DEFAULT_GRID_SPAN } from '../../constants';
 
 interface ProjectCardProps {
 	project: Project;
 	sparkleCount: number;
-	index: number;
-	skipEntrance: boolean;
-	scrollRoot: Element | null;
 }
 
-/** A single project card with sparkle hover and 3D tilt effects. Slides in/out from the left as it enters/leaves the scroll root. */
-const ProjectCard = ({
-	project,
-	sparkleCount,
-	index,
-	skipEntrance,
-	scrollRoot,
-}: ProjectCardProps): JSX.Element => {
-	const cellRef = useRef<HTMLLIElement>(null);
-	const inView = useInView(cellRef, {
-		root: scrollRoot,
-		rootMargin: '-12% 0px -12% 0px',
-		enabled: scrollRoot !== null,
-	});
-	const [hasEntered, setHasEntered] = useState(false);
-	const [skipEntranceAnim, setSkipEntranceAnim] = useState(false);
-	// derived from inView: lock once card is observed offscreen before entering
-	if (inView === false && !hasEntered && !skipEntranceAnim) {
-		setSkipEntranceAnim(true);
-	}
+const canAnimateHover = () =>
+	window.matchMedia(
+		'(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+	).matches;
 
+const ProjectCard = ({ project, sparkleCount }: ProjectCardProps) => {
 	const {
 		sparklePositions,
 		sparkleColor,
@@ -42,90 +23,74 @@ const ProjectCard = ({
 	} = useSparkle(sparkleCount);
 	const {
 		handleMouseEnter: tiltMouseEnter,
-		handleMouseMove,
+		handleMouseMove: tiltMouseMove,
 		handleMouseLeave: tiltMouseLeave,
 	} = useTilt();
 
-	const handleMouseEnter = useCallback(
-		(e: React.MouseEvent<HTMLElement>) => {
-			tiltMouseEnter(e);
-			sparkleMouseEnter();
-		},
-		[tiltMouseEnter, sparkleMouseEnter],
-	);
+	const handleMouseEnter = (e: MouseEvent<HTMLElement>) => {
+		if (!canAnimateHover()) return;
+		tiltMouseEnter(e);
+		sparkleMouseEnter();
+	};
 
-	const handleMouseLeave = useCallback(
-		(e: React.MouseEvent<HTMLElement>) => {
-			tiltMouseLeave(e);
-			sparkleMouseLeave();
-		},
-		[tiltMouseLeave, sparkleMouseLeave],
-	);
+	const handleMouseLeave = (e: MouseEvent<HTMLElement>) => {
+		tiltMouseLeave(e);
+		sparkleMouseLeave();
+	};
 
-	const handleAnimationEnd = useCallback(
-		(e: React.AnimationEvent<HTMLElement>) => {
-			// sparkle animations bubble; only react to the cell's own slide animation
-			if (e.target !== e.currentTarget) return;
-			if (!hasEntered) setHasEntered(true);
-		},
-		[hasEntered],
-	);
-
-	const animationClass = ((): string | null => {
-		if (!hasEntered && skipEntranceAnim) {
-			return inView ? 'fade-slide-in--left' : null;
-		}
-		if (!hasEntered) return 'fade-slide-in--left';
-		return inView ? 'fade-slide-in--left' : 'fade-slide-out--left';
-	})();
-
-	const animationDelay =
-		hasEntered || skipEntranceAnim
-			? '0s'
-			: getDelay(
-					DELAY.PROJECTS_CARD_BASE,
-					skipEntrance,
-					index * (skipEntrance ? 0.1 : 0.3),
-				);
-
-	const cellClassName = `projects__cell${animationClass ? ` ${animationClass}` : ''}`;
-	const cellStyle: React.CSSProperties =
-		animationClass === null ? { opacity: 0 } : { animationDelay };
+	const linkLabel = project.link?.startsWith('https://github.com/')
+		? 'View on GitHub'
+		: project.id === 'kunstpalast'
+			? 'Visit the webshop'
+			: 'Visit the website';
 
 	return (
 		<li
-			ref={cellRef}
 			id={project.id}
-			className={cellClassName}
-			style={cellStyle}
-			onAnimationEnd={handleAnimationEnd}
+			className='projects__cell'
+			style={
+				{
+					'--project-span': project.gridSpan ?? DEFAULT_GRID_SPAN,
+				} as CSSProperties
+			}
 		>
-			<div
+			<article
+				aria-labelledby={`${project.id}-title`}
 				className='projects__item'
-				onMouseMove={handleMouseMove}
+				onMouseMove={(e) => {
+					if (canAnimateHover()) tiltMouseMove(e);
+				}}
 				onMouseEnter={handleMouseEnter}
 				onMouseLeave={handleMouseLeave}
-				onFocus={sparkleMouseEnter}
-				onBlur={sparkleMouseLeave}
 			>
-				<h4 className='projects__label'>{project.label}</h4>
+				<h2 className='projects__label' id={`${project.id}-title`}>
+					{project.label}
+				</h2>
+				{project.badge && <p className='projects__badge'>{project.badge}</p>}
 				<p className='projects__description'>{project.description}</p>
+				{project.tags.length > 0 && (
+					<ul className='projects__tags' aria-label='Technologies' role='list'>
+						{project.tags.map((tag) => (
+							<li className='projects__tag' key={tag}>
+								{tag}
+							</li>
+						))}
+					</ul>
+				)}
 				{project.link && (
-					<span className='projects__link-wrapper'>
-						[
-						<a
-							className='projects__link'
-							href={project.link}
-							target='_blank'
-							rel='noreferrer'
-						>
-							{project.link}
-						</a>
-						]
-					</span>
+					<a
+						className='projects__link'
+						href={project.link}
+						target='_blank'
+						rel='noreferrer'
+						aria-label={`${linkLabel}: ${project.label} (opens in a new tab)`}
+					>
+						{linkLabel}
+					</a>
 				)}
 				{sparklePositions.map((pos, i) => (
 					<span
+						aria-hidden='true'
 						key={i}
 						className={`sparkle${isHovering ? ' sparkle--active' : ''}`}
 						style={
@@ -134,11 +99,11 @@ const ProjectCard = ({
 								'--sparkle-color': sparkleColor,
 								top: pos.top,
 								left: pos.left,
-							} as React.CSSProperties
+							} as CSSProperties
 						}
 					/>
 				))}
-			</div>
+			</article>
 		</li>
 	);
 };
