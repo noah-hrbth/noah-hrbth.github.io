@@ -35,8 +35,8 @@ body {
 	display: flex;
 	justify-content: center;
 	align-items: stretch;
-	min-height: 100vh;
-	min-height: 100dvh;
+	block-size: 100vh;
+	block-size: 100dvh;
 }
 
 .layout {
@@ -44,13 +44,27 @@ body {
 	isolation: isolate;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	grid-template-rows: auto 1fr;
+	grid-template-rows: auto minmax(0, 1fr);
 	gap: clamp(1.25rem, 3vw, 2rem);
 	width: min(94%, variables.$max_width);
 	margin: variables.$spacing_4;
 	padding: variables.$spacing_4 clamp(1rem, 3vw, 2rem);
 	border-radius: variables.$spacing_2;
 	background: rgb(0 0 0 / 70%);
+
+	&__content {
+		overflow: hidden auto;
+		overscroll-behavior-y: contain;
+		scrollbar-gutter: stable both-edges;
+		// Leave room for keyboard focus outlines without narrowing the content on mobile.
+		margin-inline: -0.5rem;
+		padding-inline: 0.5rem;
+		scroll-padding-block: 0.5rem;
+
+		> main {
+			min-block-size: 100%;
+		}
+	}
 }
 
 .skip-link {
@@ -73,10 +87,9 @@ main:focus {
 }
 
 .not-found {
-	align-self: center;
-	justify-self: center;
-	max-width: 100%;
 	display: grid;
+	align-content: center;
+	justify-content: center;
 	gap: 1rem;
 	padding-block: 1rem;
 	a {

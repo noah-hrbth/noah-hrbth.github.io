@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router';
 import { BlobColorsProvider } from './contexts/BlobColorsContext';
 import { PAGE_META, NOT_FOUND_META, SITE_URL, getPagePath } from './pageMeta';
@@ -23,6 +23,7 @@ function NotFound() {
 function Pages() {
 	const { pathname } = useLocation();
 	const previousPath = useRef(pathname);
+	const contentRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
 		const path = getPagePath(pathname);
@@ -50,14 +51,17 @@ function Pages() {
 			robots.content = 'noindex';
 			document.head.append(robots);
 		}
+	}, [pathname]);
 
-		const main = document.querySelector('main');
-		if (!main) return;
+	useLayoutEffect(() => {
+		const content = contentRef.current;
+		const main = content?.querySelector('main');
+		if (!content || !main) return;
 		main.id = 'main-content';
 		main.tabIndex = -1;
 		if (previousPath.current !== pathname) {
 			previousPath.current = pathname;
-			window.scrollTo(0, 0);
+			content.scrollTop = 0;
 			main.focus({ preventScroll: true });
 		}
 	}, [pathname]);
@@ -68,12 +72,14 @@ function Pages() {
 				Skip to content
 			</a>
 			<Header />
-			<Routes>
-				<Route path='/' element={<Home />} />
-				<Route path='/projects' element={<Projects />} />
-				<Route path='/contact' element={<Contact />} />
-				<Route path='*' element={<NotFound />} />
-			</Routes>
+			<div className='layout__content' ref={contentRef}>
+				<Routes>
+					<Route path='/' element={<Home />} />
+					<Route path='/projects' element={<Projects />} />
+					<Route path='/contact' element={<Contact />} />
+					<Route path='*' element={<NotFound />} />
+				</Routes>
+			</div>
 		</>
 	);
 }
