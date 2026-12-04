@@ -1,0 +1,8 @@
+/* Hide the scrollbar UI without preventing touch, mouse, or keyboard scrolling. */
+* {
+	scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+	display: none;
+}

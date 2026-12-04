@@ -55,7 +55,6 @@ body {
 	&__content {
 		overflow: hidden auto;
 		overscroll-behavior-y: contain;
-		scrollbar-gutter: stable both-edges;
 		// Leave room for keyboard focus outlines without narrowing the content on mobile.
 		margin-inline: -0.5rem;
 		padding-inline: 0.5rem;
