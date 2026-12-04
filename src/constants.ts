@@ -11,8 +11,8 @@ export interface Project {
 	badge?: string;
 	link?: string;
 	tags: string[];
-	/** Effective column width in the grid (2, 3, or 4). Default: 3. Used for sparkle count scaling. */
-	gridSpan?: number;
+	/** Desktop width in the six-column bento grid. Defaults to half a row. */
+	gridSpan?: 2 | 3 | 4;
 }
 
 export const SPARKLE_COUNT_PER_SPAN = 2;
@@ -21,6 +21,7 @@ export const DEFAULT_GRID_SPAN = 3;
 export const PROJECTS: Project[] = [
 	{
 		id: 'bachelor-thesis',
+		gridSpan: 4,
 		label: 'Bachelor Thesis',
 		description:
 			"A scientific research on how dictionaries can help reducing time and improving quality, when detecting political content and running local LLM's to analyse exposure. Also includes an App that tracks political content exposure live.",
@@ -29,6 +30,7 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		id: 'token-saver',
+		gridSpan: 2,
 		label: 'LLM Token Saver',
 		description:
 			'A Rust CLI wrapper that strips unnecessary stuff from some command outputs to save tokens when used by agents',
@@ -37,6 +39,7 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		id: 'agentsync',
+		gridSpan: 4,
 		label: 'Agent Tool Sync',
 		description:
 			'A TUI that helps you keep multiple AI tools like Claude Code, Codex, Gemini CLI etc. in sync. You can add, remove and edit rules, subagents, skills and sync them from the tool to your chosen AI tools',
@@ -55,6 +58,7 @@ export const PROJECTS: Project[] = [
 	*/
 	{
 		id: 'kunstpalast',
+		gridSpan: 2,
 		label: 'Kunstpalast Webshop',
 		description:
 			'The website and webshop for the Kunstpalast museum, the biggest art museum in Düsseldorf',
@@ -63,6 +67,7 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		id: 'evkk',
+		gridSpan: 2,
 		label: 'EVKK Website',
 		description: 'The website of the EVKK, a hospital in Cologne',
 		link: 'https://www.evkk.de',
@@ -70,6 +75,7 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		id: 'hovercube-42',
+		gridSpan: 4,
 		label: 'HoverCube 42',
 		description:
 			'An uni project where we programmed a movement based racing game for a 1x1x1m wooden cube with a screen on top that had gyroscopes and a raspberry pi inside',
@@ -78,6 +84,7 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		id: 'nextmuseum-sacred-pixels',
+		gridSpan: 4,
 		label: 'NextMuseum: Sacred Pixels',
 		description:
 			'An uni project for the Museum Ulm where we created a 3 split screen altar, that took pictures of the visitors and transformed them into various art styles with the help of AI',
@@ -85,6 +92,7 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		id: 'css-flex-grid-game',
+		gridSpan: 2,
 		label: 'CSS Flex & Grid Game',
 		description: 'An uni project game to practice CSS layout skills',
 		badge: 'archived',

@@ -5,6 +5,9 @@
 	flex-direction: column;
 	align-items: center;
 	min-width: 0;
+	// Clip only the sideways travel at the page edge, leaving card focus rings room.
+	overflow-x: clip;
+	overflow-clip-margin: 0.375rem;
 	padding: variables.$spacing_4 0 variables.$spacing_8;
 
 	h1 {
@@ -105,7 +108,7 @@
 	.projects {
 		align-items: start;
 		--project-enter-opacity: 0.15;
-		--project-enter-lift: 1.625rem;
+		--project-enter-distance: 1.625rem;
 		--project-enter-scale: 0.95;
 		--project-enter-duration: 720ms;
 
@@ -133,13 +136,18 @@
 @keyframes project-card-enter {
 	from {
 		opacity: var(--project-enter-opacity, 0.25);
-		transform: translateY(var(--project-enter-lift, 0.65rem))
+		transform: translateX(
+				calc(
+					var(--project-enter-direction, -1) *
+						var(--project-enter-distance, 3rem)
+				)
+			)
 			scale(var(--project-enter-scale, 1));
 	}
 
 	to {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateX(0) scale(1);
 	}
 }
 
@@ -154,7 +162,8 @@
 			cubic-bezier(0.22, 1, 0.36, 1) backwards;
 
 		&:nth-child(2n) {
-			animation-delay: 65ms;
+			--project-enter-direction: 1;
+			animation-delay: 90ms;
 		}
 	}
 }
