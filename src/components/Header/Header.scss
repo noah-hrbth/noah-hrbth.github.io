@@ -80,11 +80,7 @@
 			padding-inline: 0.65rem;
 			border-radius: 0.35rem;
 			font-size: variables.$font_size_-1;
-
-			&:hover {
-				text-decoration: underline;
-				text-underline-offset: 0.2em;
-			}
+			text-decoration: none;
 		}
 	}
 }

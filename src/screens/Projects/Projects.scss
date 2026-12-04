@@ -107,10 +107,7 @@
 @media (width <= variables.$viewport_medium) {
 	.projects {
 		align-items: start;
-		--project-enter-opacity: 0.15;
-		--project-enter-distance: 1.625rem;
-		--project-enter-scale: 0.95;
-		--project-enter-duration: 720ms;
+		--project-enter-distance: 1.375rem;
 
 		&__list {
 			grid-template-columns: minmax(0, 1fr);
@@ -135,35 +132,33 @@
 
 @keyframes project-card-enter {
 	from {
-		opacity: var(--project-enter-opacity, 0.25);
+		opacity: 0;
 		transform: translateX(
-				calc(
-					var(--project-enter-direction, -1) *
-						var(--project-enter-distance, 3rem)
-				)
+			calc(
+				var(--project-enter-direction, -1) * var(--project-enter-distance, 2rem)
 			)
-			scale(var(--project-enter-scale, 1));
+		);
 	}
 
 	to {
 		opacity: 1;
-		transform: translateX(0) scale(1);
+		transform: translateX(0);
 	}
 }
 
 @media (prefers-reduced-motion: no-preference) {
 	// Animate the cell so its transform never competes with the card's hover tilt.
 	.projects__cell[data-entrance='waiting']:not(:focus-within) {
-		opacity: var(--project-enter-opacity, 0.25);
+		opacity: 0;
 	}
 
 	.projects__cell[data-entrance='revealed']:not(:focus-within) {
-		animation: project-card-enter var(--project-enter-duration, 650ms)
-			cubic-bezier(0.22, 1, 0.36, 1) backwards;
+		animation: project-card-enter variables.$entrance_duration
+			variables.$entrance_easing backwards;
 
 		&:nth-child(2n) {
 			--project-enter-direction: 1;
-			animation-delay: 90ms;
+			animation-delay: 60ms;
 		}
 	}
 }

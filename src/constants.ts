@@ -25,7 +25,6 @@ export const PROJECTS: Project[] = [
 		label: 'Bachelor Thesis',
 		description:
 			"A scientific research on how dictionaries can help reducing time and improving quality, when detecting political content and running local LLM's to analyse exposure. Also includes an App that tracks political content exposure live.",
-		badge: 'no public repository',
 		tags: ['LLM', 'Political Content Detection', 'Python'],
 	},
 	{
@@ -39,7 +38,7 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		id: 'agentsync',
-		gridSpan: 4,
+		gridSpan: 3,
 		label: 'Agent Tool Sync',
 		description:
 			'A TUI that helps you keep multiple AI tools like Claude Code, Codex, Gemini CLI etc. in sync. You can add, remove and edit rules, subagents, skills and sync them from the tool to your chosen AI tools',
@@ -58,7 +57,7 @@ export const PROJECTS: Project[] = [
 	*/
 	{
 		id: 'kunstpalast',
-		gridSpan: 2,
+		gridSpan: 3,
 		label: 'Kunstpalast Webshop',
 		description:
 			'The website and webshop for the Kunstpalast museum, the biggest art museum in Düsseldorf',

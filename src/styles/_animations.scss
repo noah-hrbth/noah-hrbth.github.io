@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 @keyframes fade-in {
 	0% {
 		opacity: 0;
@@ -89,22 +91,26 @@
 
 .fade-in {
 	opacity: 0;
-	animation: fade-in 0.65s ease-in-out forwards;
+	animation: fade-in variables.$entrance_duration variables.$entrance_easing
+		forwards;
 }
 
 .fade-slide-in--top {
 	opacity: 0;
-	animation: fade-slide-in--top 0.65s ease-in-out forwards;
+	animation: fade-slide-in--top variables.$entrance_duration
+		variables.$entrance_easing forwards;
 }
 
 .fade-slide-in--bottom {
 	opacity: 0;
-	animation: fade-slide-in--bottom 0.65s ease-in-out forwards;
+	animation: fade-slide-in--bottom variables.$entrance_duration
+		variables.$entrance_easing forwards;
 }
 
 .fade-slide-in--left {
 	opacity: 0;
-	animation: fade-slide-in--left 0.65s ease-in-out forwards;
+	animation: fade-slide-in--left variables.$entrance_duration
+		variables.$entrance_easing forwards;
 }
 
 .fade-slide-out--left {
@@ -113,7 +119,8 @@
 
 .fade-scale-in {
 	opacity: 0;
-	animation: fade-scale-in 0.65s ease-in-out forwards;
+	animation: fade-scale-in variables.$entrance_duration
+		variables.$entrance_easing forwards;
 }
 
 .fade-scale-out {
