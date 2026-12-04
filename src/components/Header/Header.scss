@@ -54,12 +54,6 @@ $menu_exit: 170ms;
 		cursor: pointer;
 	}
 
-	@media (hover: none) and (pointer: coarse) {
-		&__trigger[aria-expanded='true'] {
-			background: rgb(255 255 255 / 12%);
-		}
-	}
-
 	&__caret {
 		display: flex;
 
