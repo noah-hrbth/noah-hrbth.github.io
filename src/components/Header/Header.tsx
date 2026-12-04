@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { APP_ROUTES } from '../../constants';
 import { getPagePath } from '../../pageMeta';
@@ -7,11 +7,31 @@ import CaretDown from '../../assets/images/icons/caret-down/CaretDown';
 import ColorShuffleButton from '../ColorShuffleButton/ColorShuffleButton';
 import './Header.scss';
 
-function HeaderNavigation({ pathname }: { pathname: string }) {
-	const [isOpen, setIsOpen] = useState(false);
+function HeaderNavigation({
+	pathname,
+	locationKey,
+}: {
+	pathname: string;
+	locationKey: string;
+}) {
+	const currentPath = getPagePath(pathname);
+	const [menu, setMenu] = useState({
+		locationKey,
+		path: currentPath,
+		open: false,
+	});
 	const disclosure = useRef<HTMLDivElement>(null);
 	const trigger = useRef<HTMLButtonElement>(null);
-	const currentPath = getPagePath(pathname);
+	// Keep the panel and its outgoing links mounted for the exit transition.
+	if (menu.locationKey !== locationKey) {
+		setMenu({ ...menu, locationKey, open: false });
+	}
+	const isOpen = menu.locationKey === locationKey && menu.open;
+	const closeMenu = useCallback(() => {
+		setMenu((current) =>
+			current.open ? { ...current, open: false } : current,
+		);
+	}, []);
 	const label =
 		APP_ROUTES.find(({ route }) => route === currentPath)?.name ?? 'pages';
 
@@ -22,13 +42,13 @@ function HeaderNavigation({ pathname }: { pathname: string }) {
 				event.target instanceof Node &&
 				!disclosure.current?.contains(event.target)
 			) {
-				setIsOpen(false);
+				closeMenu();
 			}
 		};
 		const escape = (event: KeyboardEvent) => {
 			if (event.key !== 'Escape') return;
 			event.preventDefault();
-			setIsOpen(false);
+			closeMenu();
 			trigger.current?.focus();
 		};
 		document.addEventListener('pointerdown', dismiss);
@@ -37,7 +57,7 @@ function HeaderNavigation({ pathname }: { pathname: string }) {
 			document.removeEventListener('pointerdown', dismiss);
 			document.removeEventListener('keydown', escape);
 		};
-	}, [isOpen]);
+	}, [isOpen, closeMenu]);
 
 	return (
 		<div
@@ -48,7 +68,7 @@ function HeaderNavigation({ pathname }: { pathname: string }) {
 					event.relatedTarget &&
 					!event.currentTarget.contains(event.relatedTarget)
 				)
-					setIsOpen(false);
+					closeMenu();
 			}}
 		>
 			<button
@@ -58,7 +78,9 @@ function HeaderNavigation({ pathname }: { pathname: string }) {
 				aria-label={`Navigation, current page: ${label}`}
 				aria-expanded={isOpen}
 				aria-controls='site-navigation'
-				onClick={() => setIsOpen((open) => !open)}
+				onClick={() =>
+					setMenu({ locationKey, path: currentPath, open: !isOpen })
+				}
 			>
 				{label}
 				<span className='header__caret' aria-hidden='true'>
@@ -69,13 +91,13 @@ function HeaderNavigation({ pathname }: { pathname: string }) {
 				id='site-navigation'
 				className='header__nav'
 				aria-label='Main navigation'
-				hidden={!isOpen}
+				inert={!isOpen}
 			>
 				<ul>
-					{APP_ROUTES.filter(({ route }) => route !== currentPath).map(
+					{APP_ROUTES.filter(({ route }) => route !== menu.path).map(
 						({ route, name }) => (
 							<li key={route}>
-								<Link to={route} onClick={() => setIsOpen(false)}>
+								<Link to={route} onClick={closeMenu}>
 									{name}
 								</Link>
 							</li>
@@ -123,7 +145,7 @@ function Header() {
 				</svg>
 			</NavLink>
 			<span aria-hidden='true'>/</span>
-			<HeaderNavigation key={key} pathname={pathname} />
+			<HeaderNavigation locationKey={key} pathname={pathname} />
 			<ColorShuffleButton />
 		</header>
 	);

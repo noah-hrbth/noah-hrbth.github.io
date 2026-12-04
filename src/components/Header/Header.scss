@@ -1,5 +1,8 @@
 @use '../../styles/variables.scss' as variables;
 
+$menu_enter: 230ms;
+$menu_exit: 170ms;
+
 .header {
 	display: flex;
 	align-items: center;
@@ -49,14 +52,20 @@
 		font-family: variables.$font_family;
 		font-size: variables.$font_size_-1;
 		cursor: pointer;
+	}
 
-		&[aria-expanded='true'] {
+	@media (hover: none) and (pointer: coarse) {
+		&__trigger[aria-expanded='true'] {
 			background: rgb(255 255 255 / 12%);
 		}
 	}
 
 	&__caret {
 		display: flex;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: transform $menu_enter variables.$entrance_easing;
+		}
 	}
 	&__trigger[aria-expanded='true'] &__caret {
 		transform: rotate(180deg);
@@ -72,6 +81,17 @@
 		border-radius: 0.65rem;
 		background: #000;
 		box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+		visibility: hidden;
+		pointer-events: none;
+		opacity: 0;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transform: translateY(-0.3rem);
+			transition:
+				opacity $menu_exit variables.$entrance_easing,
+				transform $menu_exit variables.$entrance_easing,
+				visibility 0s linear $menu_exit;
+		}
 
 		a {
 			display: flex;
@@ -81,6 +101,18 @@
 			border-radius: 0.35rem;
 			font-size: variables.$font_size_-1;
 			text-decoration: none;
+		}
+	}
+
+	&__trigger[aria-expanded='true'] + &__nav {
+		visibility: visible;
+		pointer-events: auto;
+		opacity: 1;
+		transform: translateY(0);
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition-duration: $menu_enter, $menu_enter, 0s;
+			transition-delay: 0s;
 		}
 	}
 }
