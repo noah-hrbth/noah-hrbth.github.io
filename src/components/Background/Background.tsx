@@ -136,6 +136,18 @@ const isLowPowerDevice = (): boolean => {
 	return coarse || narrow || fewCores;
 };
 
+// Desktop Safari can be very slow when moving layers share the viewport-wide
+// SVG/CSS filter. Reuse the lightweight animated background only there.
+const isDesktopSafari = (): boolean => {
+	if (typeof navigator === 'undefined') return false;
+	const { userAgent, vendor } = navigator;
+	return (
+		vendor === 'Apple Computer, Inc.' &&
+		/\bMacintosh\b/.test(userAgent) &&
+		/\bVersion\/[\d.]+.*\bSafari\//.test(userAgent)
+	);
+};
+
 const Background: React.FC = () => {
 	const interBubbleRef = useRef<HTMLDivElement>(null);
 	const blobRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -168,7 +180,7 @@ const Background: React.FC = () => {
 
 	const [showInteractive, setShowInteractive] = useState(initiallyReady);
 
-	const [lowPower] = useState(() => isLowPowerDevice());
+	const [lowPower] = useState(() => isLowPowerDevice() || isDesktopSafari());
 	const staticBackground = lowPower || reducedMotion;
 
 	/** Advance a single blob to the given phase. */
