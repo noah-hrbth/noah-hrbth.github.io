@@ -24,7 +24,7 @@ export const PROJECTS: Project[] = [
 		gridSpan: 4,
 		label: 'Bachelor Thesis',
 		description:
-			"A scientific research on how dictionaries can help reducing time and improving quality, when detecting political content and running local LLM's to analyse exposure. Also includes an App that tracks political content exposure live.",
+			'I evaluated how keyword dictionaries and a local Phi-4 mini model can work together to detect political content in Instagram screen text. In an offline study of 364 distinct screens from one session, sending only keyword matches to the model cut the required calls to 30 or 80, depending on the dictionary, but missed more political content than using the model alone.',
 		tags: ['LLM', 'Political Content Detection', 'Python'],
 	},
 	{
