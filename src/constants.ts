@@ -24,7 +24,7 @@ export const PROJECTS: Project[] = [
 		gridSpan: 4,
 		label: 'Bachelor Thesis',
 		description:
-			'I evaluated how keyword dictionaries and a local Phi-4 mini model can work together to detect political content in Instagram screen text. In an offline study of 364 distinct screens from one session, sending only keyword matches to the model cut the required calls to 30 or 80, depending on the dictionary, but missed more political content than using the model alone.',
+			'My bachelor thesis explored how keyword filters and a local language model can work together to detect political content in text captured from mobile screens.',
 		tags: ['LLM', 'Political Content Detection', 'Python'],
 	},
 	{
